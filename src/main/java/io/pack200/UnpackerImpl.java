@@ -111,6 +111,8 @@ public class UnpackerImpl extends TLGlobals implements Pack200.Unpacker {
                     (new NativeUnpack(this)).run(in0, out);
                 } catch (UnsatisfiedLinkError | NoClassDefFoundError ex) {
                     // failover to java implementation
+                    if (verbose > 0)
+                        Pack200Logger.log.info("Native unpacker unavailable, using the Java implementation: " + ex);
                     (new DoUnpack()).run(in0, out);
                 } finally {
                     if (_nunp != null) {
