@@ -203,7 +203,8 @@ public class TestExceptions {
     }
 
     // test the Pack200.unpack(File, OutputStream);
-    static void unpack200Test2() {
+    @Test
+    public void unpack200Test2() {
         List<UnpackTestFileInput> tlist = new ArrayList<UnpackTestFileInput>();
         try {
             // setup the test scenarios
