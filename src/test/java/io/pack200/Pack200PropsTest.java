@@ -65,7 +65,8 @@ public class Pack200PropsTest {
         File outFile = tmp.newFile("test.pack");
 
         log.info("creating jar");
-        File testJar = TestUtils.createRtJar(new File(tmp.getRoot(), "rt.jar"));
+        // a large jar with varied classes, but not the whole JDK which no longer fits in the memory of the packer
+        File testJar = TestUtils.createRtJar(".*/(java\\.base|java\\.desktop|jdk\\.compiler)/.*", new File(tmp.getRoot(), "rt.jar"));
 
         List<String> cmdsList = new ArrayList<>();
         cmdsList.add(TestUtils.getJavaCmd());

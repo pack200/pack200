@@ -405,18 +405,20 @@ public class TestUtils {
 
     // used to get all classes
     static File createRtJar(File rtJar) throws Exception {
+        return createRtJar(".*\\.class", rtJar);
+    }
+
+    /**
+     * Returns the rt.jar of the JDK 8, or writes a jar with the entries of the JDK image matching the pattern.
+     */
+    static File createRtJar(String pattern, File rtJar) throws Exception {
         File jdkRtJar = new File(System.getProperty("java.home") + "/lib", "rt.jar");
         if (jdkRtJar.exists()) {
             return jdkRtJar;
         }
 
-        new JrtToZip(".*\\.class", rtJar).run();
-        return rtJar;
-    }
-
-    // used to select the contents
-    static void createRtJar(String pattern, File rtJar) throws Exception {
         new JrtToZip(pattern, rtJar).run();
+        return rtJar;
     }
 
     /*
