@@ -38,13 +38,18 @@ import java.io.File;
 import java.io.IOException;
 
 import io.pack200.TestUtils;
+import org.junit.Rule;
 import org.junit.Test;
+import org.junit.rules.TemporaryFolder;
 
 public class TypeAnnotationsTest {
-    
+
+    @Rule
+    public TemporaryFolder tmp = new TemporaryFolder();
+
     @Test
     public void testAnnotations() throws IOException {
-        File testFile = new File("target", "ta.jar");
+        File testFile = new File(tmp.getRoot(), "ta.jar");
         TestUtils.jar("cvf", testFile.getAbsolutePath(),
                 "-C", TestUtils.TEST_CLS_DIR.getAbsolutePath() + "/io/pack200/typeannos",
                 ".");

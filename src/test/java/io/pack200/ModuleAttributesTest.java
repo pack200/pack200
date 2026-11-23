@@ -26,7 +26,9 @@ package io.pack200;
 import java.io.File;
 
 import org.junit.Assume;
+import org.junit.Rule;
 import org.junit.Test;
+import org.junit.rules.TemporaryFolder;
 
 /*
  * @test
@@ -39,11 +41,15 @@ import org.junit.Test;
  */
 public class ModuleAttributesTest {
 
+    @Rule
+    public TemporaryFolder tmp = new TemporaryFolder();
+
     @Test
     public void testModule() throws Exception {
         Assume.assumeTrue(Double.parseDouble(System.getProperty("java.specification.version")) >= 9);
 
-        File file = TestUtils.createRtJar(".*module-info\\.class");
+        File file = new File(tmp.getRoot(), "rt.jar");
+        TestUtils.createRtJar(".*module-info\\.class", file);
         TestUtils.testWithRepack(file,
                 "--effort=1",
                 "--unknown-attribute=error");

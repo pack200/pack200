@@ -28,7 +28,9 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.junit.Rule;
 import org.junit.Test;
+import org.junit.rules.TemporaryFolder;
 
 /*
  * @test
@@ -40,6 +42,9 @@ import org.junit.Test;
  */
 public class RepackTest {
 
+    @Rule
+    public TemporaryFolder tmp = new TemporaryFolder();
+
     /*
      * there are two cases we need to test, where the file in question is
      * orphaned, ie. without a parent ie. not qualified by a parent path
@@ -50,8 +55,8 @@ public class RepackTest {
     @Test
     public void testRepack() throws IOException {
 
-        // make a copy of the test specimen to local directory
-        File testFile = new File("target/src_tools.jar");
+        // make a copy of the test specimen
+        File testFile = new File(tmp.getRoot(), "src_tools.jar");
         TestUtils.copyFile(TestUtils.getGoldenJar(), testFile);
         List<String> cmdsList = new ArrayList<>();
 
@@ -65,7 +70,7 @@ public class RepackTest {
         TestUtils.runExec(cmdsList);
 
         // case 2:
-        File dstFile = new File("target/dst_tools.jar");
+        File dstFile = new File(tmp.getRoot(), "dst_tools.jar");
         cmdsList.clear();
         cmdsList.add(TestUtils.getJavaCmd());
         cmdsList.add("-cp");
@@ -75,9 +80,5 @@ public class RepackTest {
         cmdsList.add(dstFile.getAbsolutePath());
         cmdsList.add(testFile.getAbsolutePath());
         TestUtils.runExec(cmdsList);
-
-        // tidy up
-        testFile.delete();
-        dstFile.delete();
     }
 }

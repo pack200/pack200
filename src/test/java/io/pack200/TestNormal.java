@@ -34,34 +34,36 @@ package io.pack200;
 import java.io.*;
 
 import org.junit.Assume;
+import org.junit.Rule;
 import org.junit.Test;
+import org.junit.rules.TemporaryFolder;
 
 public class TestNormal {
+
+    @Rule
+    public TemporaryFolder tmp = new TemporaryFolder();
 
     @Test
     public void testRoundTrip() throws Exception {
         Assume.assumeTrue( Double.parseDouble(System.getProperty("java.specification.version")) < 14);
 
         String testdir = TestUtils.TEST_CLS_DIR.getAbsolutePath();
+        File originalJar = new File(tmp.getRoot(), "original.jar");
+        File repackedJar = new File(tmp.getRoot(), "repacked.jar");
+        File normalizedJar = new File(tmp.getRoot(), "normalized.jar");
 
-        try {
-            String jarCmd = TestUtils.getJarCmd();
+        String jarCmd = TestUtils.getJarCmd();
 
-            // create the original jar
-            TestUtils.runExec(jarCmd, "cf", "target/original.jar", "-C", testdir, ".");
+        // create the original jar
+        TestUtils.runExec(jarCmd, "cf", originalJar.getAbsolutePath(), "-C", testdir, ".");
 
-            // create the reference jar
-            TestUtils.runExec(TestUtils.getJavaCmd(), "-cp", "target/classes", "io.pack200.Driver", "-r", "target/repacked.jar", "target/original.jar");
+        // create the reference jar
+        TestUtils.runExec(TestUtils.getJavaCmd(), "-cp", "target/classes", "io.pack200.Driver", "-r", repackedJar.getAbsolutePath(), originalJar.getAbsolutePath());
 
-            // create the normalized jar using jar(1)
-            TestUtils.runExec(jarCmd, "cnf", "target/normalized.jar", "-C", testdir, ".");
+        // create the normalized jar using jar(1)
+        TestUtils.runExec(jarCmd, "cnf", normalizedJar.getAbsolutePath(), "-C", testdir, ".");
 
-            // compare archive contents bit wise, these should be identical!
-            TestUtils.doCompareBitWise(new File("target/repacked.jar"), new File("target/normalized.jar"));
-        } finally {
-            new File("target/original.jar").delete();
-            new File("target/repacked.jar").delete();
-            new File("target/normalized.jar").delete();
-        }
+        // compare archive contents bit wise, these should be identical!
+        TestUtils.doCompareBitWise(repackedJar, normalizedJar);
     }
 }

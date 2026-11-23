@@ -39,12 +39,17 @@ import java.io.IOException;
 import java.util.jar.JarFile;
 import java.util.jar.JarOutputStream;
 
+import org.junit.Rule;
 import org.junit.Test;
+import org.junit.rules.TemporaryFolder;
 
 public class UnpackerMemoryTest {
 
+    @Rule
+    public TemporaryFolder tmp = new TemporaryFolder();
+
     private void createPackFile(File packFile) throws IOException {
-        File tFile = new File("target", "test.dat");
+        File tFile = new File(tmp.getRoot(), "test.dat");
         FileOutputStream fos = null;
         PrintStream ps = null;
         String jarFileName = TestUtils.baseName(packFile, TestUtils.PACK_FILE_EXT)
@@ -59,7 +64,6 @@ public class UnpackerMemoryTest {
             TestUtils.pack(jarFile, packFile);
         } finally {
             TestUtils.close(ps);
-            tFile.delete();
             TestUtils.close(jarFile);
         }
     }
@@ -67,12 +71,12 @@ public class UnpackerMemoryTest {
     @Test
     public void testNativeUnpackerMemoryUsage() throws Exception {
         String name = "foo";
-        File packFile = new File("target", name + TestUtils.PACK_FILE_EXT);
+        File packFile = new File(tmp.getRoot(), name + TestUtils.PACK_FILE_EXT);
         createPackFile(packFile);
         if (!packFile.exists()) {
            throw new RuntimeException(packFile + " not found");
         }
-        File jarOut = new File("target", name + ".out");
+        File jarOut = new File(tmp.getRoot(), name + ".out");
         for (int i = 0; i < 2000; i++) {
             JarOutputStream jarOS = null;
             FileOutputStream fos = null;

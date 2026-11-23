@@ -29,7 +29,9 @@ import java.io.IOException;
 import java.util.Map;
 import java.util.jar.JarFile;
 
+import org.junit.Rule;
 import org.junit.Test;
+import org.junit.rules.TemporaryFolder;
 import static org.junit.Assert.*;
 
 /*
@@ -42,13 +44,16 @@ import static org.junit.Assert.*;
  */
 public class Bug7007157Test {
 
+    @Rule
+    public TemporaryFolder tmp = new TemporaryFolder();
+
     @Test
     public void testStripAttributes() throws IOException {
         File sdkHome = TestUtils.JavaSDK;
-        File testJar = new File("target/test.jar");
+        File testJar = new File(tmp.getRoot(), "test.jar");
         TestUtils.jar("cvf", testJar.getAbsolutePath(), TestUtils.TEST_CLS_DIR.getAbsolutePath());
         JarFile jarFile = new JarFile(testJar);
-        File packFile = new File("target/foo.pack");
+        File packFile = new File(tmp.getRoot(), "foo.pack");
         Pack200.Packer packer = Pack200.newPacker();
         Map<String, String> p = packer.properties();
         // Take the time optimization vs. space
@@ -71,6 +76,5 @@ public class Bug7007157Test {
             TestUtils.close(fos);
             TestUtils.close(jarFile);
         }
-        testJar.delete();
     }
 }

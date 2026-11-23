@@ -49,6 +49,9 @@ import static org.junit.Assert.*;
 public class PackChecksumTest {
     final int TRAILER_LEN = 8;
     final List<String> cmdsList = new ArrayList<>();
+
+    @Rule
+    public TemporaryFolder tmp = new TemporaryFolder();
     static enum Case {
         CRC32,
         ISIZE,
@@ -65,11 +68,11 @@ public class PackChecksumTest {
 
     @Test
     public void testMultipleSegments() throws Exception {
-        File inputJar = new File("target/input.jar");
+        File inputJar = new File(tmp.getRoot(), "input.jar");
         TestUtils.copyFile(TestUtils.getGoldenJar(), inputJar);
         cmdsList.clear();
 
-        File testPack = new File("target/out.jar.pack.gz");
+        File testPack = new File(tmp.getRoot(), "out.jar.pack.gz");
 
         cmdsList.clear();
         cmdsList.add(TestUtils.getJavaCmd());
@@ -82,7 +85,7 @@ public class PackChecksumTest {
         cmdsList.add(inputJar.getAbsolutePath());
         TestUtils.runExec(cmdsList);
 
-        File destFile = new File("target/dst.jar");
+        File destFile = new File(tmp.getRoot(), "dst.jar");
         cmdsList.clear();
         cmdsList.add(TestUtils.getJavaCmd());
         cmdsList.add("-cp");
@@ -92,24 +95,15 @@ public class PackChecksumTest {
         cmdsList.add(testPack.getAbsolutePath());
         cmdsList.add(destFile.getAbsolutePath());
 
-        try {
-            TestUtils.runExec(cmdsList);
-            assertTrue("file not created: " + destFile, destFile.exists());
-        } finally {
-            if (inputJar.exists())
-                inputJar.delete();
-            if (testPack.exists())
-                testPack.delete();
-            if (destFile.exists())
-                destFile.delete();
-        }
+        TestUtils.runExec(cmdsList);
+        assertTrue("file not created: " + destFile, destFile.exists());
     }
 
     void testBrokenTrailer(Case type) throws Exception {
         System.out.println("Testing: case " + type);
         // Create a fresh .jar file
-        File testFile = new File("target/src_tools.jar");
-        File testPack = new File("target/src_tools.pack.gz");
+        File testFile = new File(tmp.getRoot(), "src_tools.jar");
+        File testPack = new File(tmp.getRoot(), "src_tools.pack.gz");
         generateJar(testFile);
 
         cmdsList.clear();
@@ -142,10 +136,7 @@ public class PackChecksumTest {
 
         raf.close();
 
-        File dstFile = new File("target/dst_tools.jar");
-        if (dstFile.exists()) {
-            dstFile.delete();
-        }
+        File dstFile = new File(tmp.getRoot(), "dst_tools.jar");
         cmdsList.clear();
         cmdsList.add(TestUtils.getJavaCmd());
         cmdsList.add("-cp");
@@ -161,30 +152,15 @@ public class PackChecksumTest {
         } catch (RuntimeException re) {
             // unpack200 should exit with non-zero exit code
             processFailed = true;
-        } finally {
-            // tidy up
-            if (testFile.exists())
-                testFile.delete();
+        }
 
-            if (testPack.exists())
-                testPack.delete();
-
-            if (!processFailed) {
-                throw new Exception("case " + type +
-                        ": file with incorrect CRC, unpacked without the error.");
-            }
-            if (dstFile.exists()) {
-                dstFile.delete();
-                //throw new Exception("case " + type + ":  file exists: " + dstFile);
-            }
+        if (!processFailed) {
+            throw new Exception("case " + type +
+                    ": file with incorrect CRC, unpacked without the error.");
         }
     }
 
     void generateJar(File result) throws IOException {
-        if (result.exists()) {
-            result.delete();
-        }
-
         try (JarOutputStream output = new JarOutputStream(new FileOutputStream(result)); ) {
             for (int i = 0 ; i < 100 ; i++) {
                 JarEntry e = new JarEntry("F-" + i + ".txt");

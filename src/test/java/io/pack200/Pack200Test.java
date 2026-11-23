@@ -41,12 +41,17 @@ import java.lang.management.ManagementFactory;
 import java.lang.management.MemoryMXBean;
 import java.util.jar.*;
 
+import org.junit.Rule;
 import org.junit.Test;
+import org.junit.rules.TemporaryFolder;
 
 /**
  * Tests the packing/unpacking via the APIs.
  */
 public class Pack200Test {
+
+    @Rule
+    public TemporaryFolder tmp = new TemporaryFolder();
 
     private static ArrayList <File> jarList = new ArrayList<File>();
     static final MemoryMXBean mmxbean = ManagementFactory.getMemoryMXBean();
@@ -73,7 +78,7 @@ public class Pack200Test {
         }
     }
 
-    private static void doPackUnpack() throws Exception {
+    private void doPackUnpack() throws Exception {
         for (File in : jarList) {
             JarOutputStream javaUnpackerStream = null;
             JarOutputStream nativeUnpackerStream = null;
@@ -82,7 +87,7 @@ public class Pack200Test {
                 jarFile = new JarFile(in);
 
                 // Write out to a test scratch area
-                File packFile = new File("target", in.getName() + TestUtils.PACK_FILE_EXT);
+                File packFile = new File(tmp.getRoot(), in.getName() + TestUtils.PACK_FILE_EXT);
 
                 System.out.println("Packing [" + in.toString() + "]");
                 // Call the packer
@@ -93,7 +98,7 @@ public class Pack200Test {
                 leakCheck();
 
                 System.out.println("  Unpacking using java unpacker");
-                File javaUnpackedJar = new File("target", "java-" + in.getName());
+                File javaUnpackedJar = new File(tmp.getRoot(), "java-" + in.getName());
                 // Write out to current directory, jtreg will setup a scratch area
                 javaUnpackerStream = new JarOutputStream(
                         new FileOutputStream(javaUnpackedJar));
@@ -106,7 +111,7 @@ public class Pack200Test {
 
                 System.out.println("  Unpacking using native unpacker");
                 // Write out to current directory
-                File nativeUnpackedJar = new File("target", "native-" + in.getName());
+                File nativeUnpackedJar = new File(tmp.getRoot(), "native-" + in.getName());
                 nativeUnpackerStream = new JarOutputStream(
                         new FileOutputStream(nativeUnpackedJar));
                 TestUtils.unpackn(packFile, nativeUnpackerStream);
@@ -124,14 +129,13 @@ public class Pack200Test {
                 TestUtils.close(jarFile);
             }
         }
-        TestUtils.cleanup(); // cleanup artifacts, if successful run
     }
 
     @Test
     public void testPackUnpack() throws Exception {
         // select the jars carefully, adding more jars will increase the
         // testing time.
-        jarList.add(TestUtils.createRtJar());
+        jarList.add(TestUtils.createRtJar(new File(tmp.getRoot(), "rt.jar")));
         jarList.add(TestUtils.getGoldenJar());
         System.out.println(jarList);
         doPackUnpack();

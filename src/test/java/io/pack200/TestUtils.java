@@ -122,36 +122,6 @@ public class TestUtils {
         runExec(cmds);
     }
 
-    /*
-     * clean up all the usual suspects
-     */
-    static void cleanup() throws IOException {
-//        List<File> toDelete = new ArrayList<>();
-//        toDelete.addAll(TestUtils.findFiles(new File("."),
-//                TestUtils.createFilter(".out")));
-//        toDelete.addAll(TestUtils.findFiles(new File("."),
-//                TestUtils.createFilter(".bak")));
-//        toDelete.addAll(TestUtils.findFiles(new File("."),
-//                TestUtils.createFilter(".jar")));
-//        toDelete.addAll(TestUtils.findFiles(new File("."),
-//                TestUtils.createFilter(".pack")));
-//        toDelete.addAll(TestUtils.findFiles(new File("."),
-//                TestUtils.createFilter(".bnd")));
-//        toDelete.addAll(TestUtils.findFiles(new File("."),
-//                TestUtils.createFilter(".txt")));
-//        toDelete.addAll(TestUtils.findFiles(new File("."),
-//                TestUtils.createFilter(".idx")));
-//        toDelete.addAll(TestUtils.findFiles(new File("."),
-//                TestUtils.createFilter(".gidx")));
-//        toDelete.addAll(TestUtils.findFiles(new File("."),
-//                TestUtils.createFilter(".tmp")));
-//        toDelete.addAll(TestUtils.findFiles(new File("."),
-//                TestUtils.createFilter(".class")));
-//        for (File f : toDelete) {
-//            f.delete();
-//        }
-    }
-
     static final FileFilter DIR_FILTER = new FileFilter() {
         public boolean accept(File pathname) {
             if (pathname.isDirectory()) {
@@ -171,9 +141,7 @@ public class TestUtils {
     };
 
     static void copyFile(File src, File dst) throws IOException {
-        if (dst.exists()) {
-            recursiveDelete(dst);
-        }
+        Files.deleteIfExists(dst.toPath());
 
         Path parent = dst.toPath().getParent();
         if (parent != null) {
@@ -249,21 +217,6 @@ public class TestUtils {
             }
         }
         return dirList;
-    }
-
-    static void recursiveDelete(File dir) throws IOException {
-        if (dir.isFile()) {
-            dir.delete();
-        } else if (dir.isDirectory()) {
-            File[] entries = dir.listFiles();
-            for (int i = 0; i < entries.length; i++) {
-                if (entries[i].isDirectory()) {
-                    recursiveDelete(entries[i]);
-                }
-                entries[i].delete();
-            }
-            dir.delete();
-        }
     }
 
     static void close(Closeable c) {
@@ -468,22 +421,19 @@ public class TestUtils {
     }
 
     // used to get all classes
-    static File createRtJar() throws Exception {
-        File rtJar = new File(System.getProperty("java.home") + "/lib", "rt.jar");
-        if (rtJar.exists()) {
-            return rtJar;
+    static File createRtJar(File rtJar) throws Exception {
+        File jdkRtJar = new File(System.getProperty("java.home") + "/lib", "rt.jar");
+        if (jdkRtJar.exists()) {
+            return jdkRtJar;
         }
-        
-        rtJar = new File("target/rt.jar");
+
         new JrtToZip(".*\\.class", rtJar).run();
         return rtJar;
     }
 
     // used to select the contents
-    static File createRtJar(String pattern) throws Exception {
-        File rtJar = new File("rt.jar");
+    static void createRtJar(String pattern, File rtJar) throws Exception {
         new JrtToZip(pattern, rtJar).run();
-        return rtJar;
     }
 
     /*

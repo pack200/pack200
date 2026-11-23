@@ -43,8 +43,9 @@ import java.util.jar.JarFile;
 import io.pack200.Pack200;
 import io.pack200.Pack200.Packer;
 import io.pack200.Pack200.Unpacker;
-import org.junit.After;
+import org.junit.Rule;
 import org.junit.Test;
+import org.junit.rules.TemporaryFolder;
 import org.objectweb.asm.ClassWriter;
 import org.objectweb.asm.Opcodes;
 
@@ -62,11 +63,14 @@ public class PackageVersionTest {
     public final static int JAVA7_PACKAGE_MAJOR_VERSION = 170;
     public final static int JAVA7_PACKAGE_MINOR_VERSION = 1;
 
+    @Rule
+    public TemporaryFolder tmp = new TemporaryFolder();
+
     @Test
     public void testNoIndyClasses() throws Exception {
         // a jar file devoid of indy classes must generate 160.1 package file
         createClassFile("Test7");
-        verifyPack("target/Test7.class", JAVA6_PACKAGE_MAJOR_VERSION,
+        verifyPack("Test7.class", JAVA6_PACKAGE_MAJOR_VERSION,
                 JAVA6_PACKAGE_MINOR_VERSION);
     }
 
@@ -74,7 +78,7 @@ public class PackageVersionTest {
     public void testNoClassFiles() throws Exception {
         // test for resource file, ie. no class files
         createJavaFile("Test6");
-        verifyPack("target/Test6.java", JAVA5_PACKAGE_MAJOR_VERSION,
+        verifyPack("Test6.java", JAVA5_PACKAGE_MAJOR_VERSION,
                 JAVA5_PACKAGE_MINOR_VERSION);
     }
 
@@ -99,14 +103,13 @@ public class PackageVersionTest {
         ClassWriter cw = new ClassWriter(0);
         cw.visit(Opcodes.V1_7, Opcodes.ACC_PUBLIC | Opcodes.ACC_SUPER, name, null, "java/lang/Object", null);
         cw.visitEnd();
-        Files.write(new File("target", name + ".class").toPath(), cw.toByteArray());
+        Files.write(new File(tmp.getRoot(), name + ".class").toPath(), cw.toByteArray());
     }
 
     private void createJavaFile(String name) {
         PrintStream ps = null;
         FileOutputStream fos = null;
-        File outputFile = new File("target", name + ".java");
-        outputFile.delete();
+        File outputFile = new File(tmp.getRoot(), name + ".java");
         try {
             fos = new FileOutputStream(outputFile);
             ps = new PrintStream(fos);
@@ -120,11 +123,12 @@ public class PackageVersionTest {
     }
 
     private void verifyPack(String filename, int expected_major, int expected_minor) throws Exception {
-        File jarFileName = new File("target/test.jar");
-        jarFileName.delete();
+        File jarFileName = new File(tmp.getRoot(), "test.jar");
         String jargs[] = {
             "cvf",
             jarFileName.getAbsolutePath(),
+            "-C",
+            tmp.getRoot().getAbsolutePath(),
             filename
         };
         TestUtils.jar(jargs);
@@ -146,7 +150,6 @@ public class PackageVersionTest {
             
         } finally {
             TestUtils.close(jfin);
-            jarFileName.delete();
         }
     }
 }

@@ -28,7 +28,9 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.junit.Rule;
 import org.junit.Test;
+import org.junit.rules.TemporaryFolder;
 
 /*
  * @test
@@ -40,35 +42,39 @@ import org.junit.Test;
  */
 
 public class MultiReleaseTest {
-    private static final File cwd = new File("target");
     // specify alternate name via arguments to verify
     // if permanent fix works
 
     private static final String PropKey = "pack200.MultiRelease.META-INF";
     private static final String MetaInfName = System.getProperty(PropKey, "META-INF");
 
+    @Rule
+    public TemporaryFolder tmp = new TemporaryFolder();
+
     @Test
     public void testCase1() throws Exception {
-        new TestCase1().run();
+        new TestCase1(tmp.getRoot()).run();
     }
 
     @Test
     public void testCase2() throws Exception {
-        new TestCase2().run();
+        new TestCase2(tmp.getRoot()).run();
     }
 
     /*
      * An abstract class to eliminate test boiler plating.
      */
     static abstract class TestCase {
+        final File root;
         final File tcwd;
         final File metaInfDir;
         final File versionsDir;
         final File manifestFile;
 
-        TestCase(String directory) throws IOException {
+        TestCase(File root, String directory) throws IOException {
             System.out.println("initializing directories");
-            tcwd = new File(cwd, directory);
+            this.root = root;
+            tcwd = mkdir(new File(root, directory));
             metaInfDir = mkdir(new File(tcwd, MetaInfName));
             versionsDir = mkdir(new File(metaInfDir, "versions"));
             manifestFile = new File(tcwd, "manifest.tmp");
@@ -92,14 +98,14 @@ public class MultiReleaseTest {
         void run() throws Exception {
             emitClassFiles();
             // jar the file up
-            File testFile = new File(tcwd, "test" + TestUtils.JAR_FILE_EXT);
+            File testFile = new File(root, tcwd.getName() + TestUtils.JAR_FILE_EXT);
             TestUtils.jar("cvfm",
                     testFile.getAbsolutePath(),
                     manifestFile.getAbsolutePath(),
                     "-C",
                     tcwd.getAbsolutePath(),
                     ".");
-            File outFile = new File(tcwd, "test-repacked" + TestUtils.JAR_FILE_EXT);
+            File outFile = new File(root, tcwd.getName() + "-repacked" + TestUtils.JAR_FILE_EXT);
             List<String> cmdsList = new ArrayList<>();
 
             cmdsList.add(TestUtils.getJavaCmd());
@@ -117,12 +123,8 @@ public class MultiReleaseTest {
     }
 
     static class TestCase1 extends TestCase {
-        private TestCase1(String directory) throws IOException {
-            super(directory);
-        }
-
-        public TestCase1() throws Exception {
-            this("case1");
+        TestCase1(File root) throws IOException {
+            super(root, "case1");
         }
 
         @Override
@@ -178,12 +180,8 @@ public class MultiReleaseTest {
     }
 
     static class TestCase2 extends TestCase {
-        private TestCase2(String directory) throws IOException {
-            super(directory);
-        }
-
-        TestCase2() throws Exception {
-            this("case2");
+        TestCase2(File root) throws IOException {
+            super(root, "case2");
         }
 
         @Override

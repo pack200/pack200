@@ -42,7 +42,9 @@ import java.util.List;
 import java.util.Map;
 import io.pack200.Pack200;
 import io.pack200.Pack200.Packer;
+import org.junit.Rule;
 import org.junit.Test;
+import org.junit.rules.TemporaryFolder;
 
 import java.util.logging.Logger;
 
@@ -55,12 +57,15 @@ public class Pack200PropsTest {
 
     final static Logger log = Logger.getLogger("Pack200Props");
 
+    @Rule
+    public TemporaryFolder tmp = new TemporaryFolder();
+
     @Test
     public void verifySegmentLimit() throws Exception {
-        File outFile = new File("target/test.pack");
-        
+        File outFile = tmp.newFile("test.pack");
+
         log.info("creating jar");
-        File testJar = TestUtils.createRtJar();
+        File testJar = TestUtils.createRtJar(new File(tmp.getRoot(), "rt.jar"));
 
         List<String> cmdsList = new ArrayList<>();
         cmdsList.add(TestUtils.getJavaCmd());
@@ -72,7 +77,7 @@ public class Pack200PropsTest {
         cmdsList.add("--effort=1");
         cmdsList.add("--verbose");
         cmdsList.add("--no-gzip");
-        cmdsList.add(outFile.getName());
+        cmdsList.add(outFile.getPath());
         cmdsList.add(testJar.getAbsolutePath());
         List<String> outList = TestUtils.runExec(cmdsList);
 

@@ -36,9 +36,10 @@ import java.util.jar.JarFile;
 import java.util.jar.JarInputStream;
 import java.util.jar.JarOutputStream;
 import io.pack200.Pack200;
-import org.junit.After;
 import org.junit.Before;
+import org.junit.Rule;
 import org.junit.Test;
+import org.junit.rules.TemporaryFolder;
 
 /*
  * @test
@@ -51,11 +52,16 @@ import org.junit.Test;
 
 public class TestExceptions {
 
-    static final File testJar = new File("target/test.jar");
-    static final File testPackFile = new File("target/test.pack");
+    @Rule
+    public TemporaryFolder tmp = new TemporaryFolder();
+
+    File testJar;
+    File testPackFile;
 
     @Before
     public void init() {
+        testJar = new File(tmp.getRoot(), "test.jar");
+        testPackFile = new File(tmp.getRoot(), "test.pack");
         TestUtils.jar("cvf", testJar.getAbsolutePath(), TestUtils.TEST_CLS_DIR.getAbsolutePath());
         JarFile jf = null;
         try {
@@ -66,12 +72,6 @@ public class TestExceptions {
         } finally {
             TestUtils.close(jf);
         }
-    }
-    
-    @After
-    public void cleaup() {
-        testJar.delete();
-        testPackFile.delete();
     }
 
     // a test that closes the input jarFile.

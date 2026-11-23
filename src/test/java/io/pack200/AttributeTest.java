@@ -29,7 +29,9 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 
+import org.junit.Rule;
 import org.junit.Test;
+import org.junit.rules.TemporaryFolder;
 
 /*
  * @test
@@ -40,6 +42,9 @@ import org.junit.Test;
  * @author ksrini
  */
 public class AttributeTest {
+
+    @Rule
+    public TemporaryFolder tmp = new TemporaryFolder();
 
     /*
      * this tests ensure that MethodParameters produces by javac is packed
@@ -56,7 +61,7 @@ public class AttributeTest {
         scratch.add("class " + fname + " {");
         scratch.add("void foo2(int j, final int k){}");
         scratch.add("}");
-        File cwd = new File("target");
+        File cwd = tmp.getRoot();
         File javaFile = new File(cwd, javaFileName);
         TestUtils.createFile(javaFile, scratch);
 
@@ -64,7 +69,7 @@ public class AttributeTest {
 
         // jar the file up
         File testjarFile = new File(cwd, "test" + TestUtils.JAR_FILE_EXT);
-        TestUtils.jar("cvf", testjarFile.getAbsolutePath(), "-C", "target", javaClassName);
+        TestUtils.jar("cvf", testjarFile.getAbsolutePath(), "-C", cwd.getAbsolutePath(), javaClassName);
 
         TestUtils.testWithRepack(testjarFile, "--unknown-attribute=error");
     }
@@ -74,9 +79,9 @@ public class AttributeTest {
      */
     @Test
     public void test6746111() throws Exception {
-        File badAttrJar = new File("target/test-classes", "badattr.jar");
-        //TestUtils.copyFile(new File(TestUtils.TEST_SRC_DIR, "badattr.jar"), badAttrJar);
-        File testJar = new File("target", "test.jar");
+        File badAttrJar = new File(tmp.getRoot(), "badattr.jar");
+        TestUtils.copyFile(new File(TestUtils.TEST_CLS_DIR, "badattr.jar"), badAttrJar);
+        File testJar = new File(tmp.getRoot(), "test.jar");
         List<String> cmds = new ArrayList<String>();
         cmds.add(TestUtils.getJavaCmd());
         cmds.add("-Duser.language=en");
@@ -117,8 +122,6 @@ public class AttributeTest {
             throw new Exception("Test fails: " + notfoundList.size() +
                     " expected strings not found");
         }
-        testJar.delete();
-        badAttrJar.delete();
     }
 
     private void findString(String outputStr, List<String> notfoundList,

@@ -36,7 +36,9 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.junit.Rule;
 import org.junit.Test;
+import org.junit.rules.TemporaryFolder;
 
 /*
  * This makes use of the optDebugBands to ensure the bands are read in the
@@ -46,9 +48,12 @@ import org.junit.Test;
  */
 public class BandIntegrityTest {
 
+    @Rule
+    public TemporaryFolder tmp = new TemporaryFolder();
+
     @Test
     public void testBand() throws IOException {
-        File testFile = new File("target/test.jar");
+        File testFile = new File(tmp.getRoot(), "test.jar");
         TestUtils.jar("cvf", testFile.getAbsolutePath(),
                 "-C", TestUtils.TEST_CLS_DIR.getAbsolutePath(),
                 ".");
@@ -59,14 +64,10 @@ public class BandIntegrityTest {
         // while at it, might as well exercise this functionality
         scratch.add("io.pack200.dump.bands=true");
         scratch.add("pack.unknown.attribute=error");
-        File configFile = new File("target/pack.conf");
+        File configFile = new File(tmp.getRoot(), "pack.conf");
         TestUtils.createFile(configFile, scratch);
-        File outFile = new File("target/out.jar");
+        File outFile = new File(tmp.getRoot(), "out.jar");
         TestUtils.repack(testFile, outFile, true,
                 "-v", "--config-file=" + configFile.getAbsolutePath());
-
-        configFile.delete();
-        testFile.delete();
-        outFile.delete();
     }
 }

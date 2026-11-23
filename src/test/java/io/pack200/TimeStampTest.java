@@ -35,7 +35,9 @@ import java.util.jar.JarEntry;
 import java.util.jar.JarFile;
 import java.util.jar.JarOutputStream;
 
+import org.junit.Rule;
 import org.junit.Test;
+import org.junit.rules.TemporaryFolder;
 
 /*
  * @test
@@ -54,15 +56,18 @@ import org.junit.Test;
 public class TimeStampTest {
     static final TimeZone tz = TimeZone.getDefault();
 
+    @Rule
+    public TemporaryFolder tmp = new TemporaryFolder();
+
     @Test
     public void testTimestamps() throws IOException {
         // make a local copy of our test file
         File srcFile = TestUtils.getGoldenJar();
-        File goldenFile = new File("target", "golden.jar");
+        File goldenFile = new File(tmp.getRoot(), "golden.jar");
         TestUtils.copyFile(srcFile, goldenFile);
 
         JarFile goldenJarFile = new JarFile(goldenFile);
-        File packFile = new File("target", "golden.pack");
+        File packFile = new File(tmp.getRoot(), "golden.pack");
 
         // set the test timezone and pack the file
         TimeZone.setDefault(TimeZone.getTimeZone("IST"));
@@ -70,27 +75,23 @@ public class TimeStampTest {
         TimeZone.setDefault(tz);   // reset the timezone
 
         // unpack in the  test timezone
-        File istFile = new File("target", "golden-java-IST.jar");
+        File istFile = new File(tmp.getRoot(), "golden-java-IST.jar");
         unpackJava(packFile, istFile);
         verifyJar(goldenFile, istFile);
-        istFile.delete();
 
         // unpack in some other timezone
-        File pstFile = new File("target", "golden-java-PST.jar");
+        File pstFile = new File(tmp.getRoot(), "golden-java-PST.jar");
         unpackJava(packFile, pstFile);
         verifyJar(goldenFile, pstFile);
-        pstFile.delete();
 
         // repeat the test for unpack200 tool.
-        istFile = new File("target", "golden-native-IST.jar");
+        istFile = new File(tmp.getRoot(), "golden-native-IST.jar");
         unpackNative(packFile, istFile);
         verifyJar(goldenFile, istFile);
-        istFile.delete();
 
-        pstFile = new File("target", "golden-native-PST.jar");
+        pstFile = new File(tmp.getRoot(), "golden-native-PST.jar");
         unpackNative(packFile, pstFile);
         verifyJar(goldenFile, pstFile);
-        pstFile.delete();
     }
 
     static void unpackNative(File packFile, File outFile) {

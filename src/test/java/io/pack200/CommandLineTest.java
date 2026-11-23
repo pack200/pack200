@@ -42,7 +42,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.junit.Assume;
+import org.junit.Before;
+import org.junit.Rule;
 import org.junit.Test;
+import org.junit.rules.TemporaryFolder;
 /*
  * We try a potpouri of things ie. we have pack.conf to setup some
  * options as well as a couple of command line options. We also test
@@ -53,54 +56,44 @@ import org.junit.Test;
  */
 
 public class CommandLineTest {
-    private static final File CWD = new File(".");
-    private static final File EXP_SDK = new File(CWD, "exp-sdk-image");
-    private static final File EXP_SDK_LIB_DIR = new File(EXP_SDK, "lib");
-    private static final File EXP_SDK_BIN_DIR = new File(EXP_SDK, "bin");
-    private static final File EXP_JRE_DIR = new File(EXP_SDK, "jre");
-    private static final File EXP_JRE_LIB_DIR = new File(EXP_JRE_DIR, "lib");
-    private static final File RtJar = new File(EXP_JRE_LIB_DIR, "rt.jar");
-    private static final File CharsetsJar = new File(EXP_JRE_LIB_DIR, "charsets.jar");
-    private static final File JsseJar = new File(EXP_JRE_LIB_DIR, "jsse.jar");
-    private static final File ToolsJar = new File(EXP_SDK_LIB_DIR, "tools.jar");
-    private static final File javaCmd;
-    private static final File javacCmd;
-    private static final File ConfigFile = new File("target", "pack.conf");
-    private static final List<File> jarList;
 
-    static {
-        javaCmd = TestUtils.IsWindows
-                    ? new File(EXP_SDK_BIN_DIR, "java.exe")
-                    : new File(EXP_SDK_BIN_DIR, "java");
+    @Rule
+    public TemporaryFolder tmp = new TemporaryFolder();
 
-        javacCmd = TestUtils.IsWindows
-                    ? new File(EXP_SDK_BIN_DIR, "javac.exe")
-                    : new File(EXP_SDK_BIN_DIR, "javac");
-
-        jarList = new ArrayList<File>();
-        jarList.add(RtJar);
-        jarList.add(CharsetsJar);
-        jarList.add(JsseJar);
-        jarList.add(ToolsJar);
-    }
+    private File expSdk;
+    private File javaCmd;
+    private File javacCmd;
+    private File configFile;
+    private final List<File> jarList = new ArrayList<File>();
 
     // init test area with a copy of the sdk
-    static void init() throws IOException {
-        TestUtils.recursiveCopy(TestUtils.JavaSDK, EXP_SDK);
-            creatConfigFile();
-    }
-    // cleanup the test area
-    static void cleanup() throws IOException {
-        TestUtils.recursiveDelete(EXP_SDK);
-        TestUtils.cleanup();
+    @Before
+    public void init() throws IOException {
+        Assume.assumeTrue("rt.jar doesn't exist", new File(TestUtils.JavaSDK, "jre/lib/rt.jar").exists());
+
+        expSdk = new File(tmp.getRoot(), "exp-sdk-image");
+        TestUtils.recursiveCopy(TestUtils.JavaSDK, expSdk);
+
+        File binDir = new File(expSdk, "bin");
+        javaCmd = new File(binDir, TestUtils.IsWindows ? "java.exe" : "java");
+        javacCmd = new File(binDir, TestUtils.IsWindows ? "javac.exe" : "javac");
+
+        File jreLibDir = new File(expSdk, "jre/lib");
+        jarList.add(new File(jreLibDir, "rt.jar"));
+        jarList.add(new File(jreLibDir, "charsets.jar"));
+        jarList.add(new File(jreLibDir, "jsse.jar"));
+        jarList.add(new File(expSdk, "lib/tools.jar"));
+
+        configFile = new File(tmp.getRoot(), "pack.conf");
+        creatConfigFile();
     }
 
     // Hopefully, this should be kept in sync with what the installer does.
-    static void creatConfigFile() throws IOException {
+    void creatConfigFile() throws IOException {
         FileOutputStream fos = null;
         PrintStream ps = null;
         try {
-            fos = new FileOutputStream(ConfigFile);
+            fos = new FileOutputStream(configFile);
             ps = new PrintStream(fos);
             ps.println("io.pack200.debug.verbose=0");
             ps.println("pack.modification.time=keep");
@@ -121,16 +114,14 @@ public class CommandLineTest {
         }
     }
 
-    static void runPack200(boolean jre) throws IOException {
-        Assume.assumeTrue("rt.jar doesn't exist", RtJar.exists());
-
+    void runPack200(boolean jre) throws IOException {
         List<String> cmdsList = new ArrayList<String>();
         for (File f : jarList) {
             if (jre && f.getName().equals("tools.jar")) {
                 continue;  // need not worry about tools.jar for JRE
             }
             // make a backup copy for re-use
-            File bakFile = new File("target", f.getName() + ".bak");
+            File bakFile = new File(tmp.getRoot(), f.getName() + ".bak");
             if (!bakFile.exists()) {  // backup
                 TestUtils.copyFile(f, bakFile);
             } else {  // restore
@@ -145,7 +136,7 @@ public class CommandLineTest {
             cmdsList.add(TestUtils.Is64Bit ? "-Xmx1g" : "-Xmx512m");
             cmdsList.add("io.pack200.Driver");
             cmdsList.add("--repack");
-            cmdsList.add("--config-file=" + ConfigFile.getAbsolutePath());
+            cmdsList.add("--config-file=" + configFile.getAbsolutePath());
             if (jre) {
                 cmdsList.add("--strip-debug");
             }
@@ -156,7 +147,7 @@ public class CommandLineTest {
         }
     }
 
-    static void testJRE() throws IOException {
+    void testJRE() throws IOException {
         runPack200(true);
         // the speciment JRE
         List<String> cmdsList = new ArrayList<String>();
@@ -166,7 +157,7 @@ public class CommandLineTest {
         TestUtils.runExec(cmdsList);
     }
 
-    static void testJDK() throws IOException {
+    void testJDK() throws IOException {
         runPack200(false);
         // test the specimen JDK
         List<String> cmdsList = new ArrayList<String>();
@@ -185,9 +176,7 @@ public class CommandLineTest {
 
     @Test
     public void testCommandLine() throws Exception {
-        init();
         testJRE();
         testJDK();
-        cleanup(); // cleanup only if we pass successfully
     }
 }

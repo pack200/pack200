@@ -34,7 +34,9 @@ import java.util.jar.JarInputStream;
 import java.util.jar.JarOutputStream;
 import java.util.zip.ZipEntry;
 
+import org.junit.Rule;
 import org.junit.Test;
+import org.junit.rules.TemporaryFolder;
 /*
  * @test
  * @bug 8029646
@@ -46,23 +48,24 @@ import org.junit.Test;
 
 public class PackZip64Test {
 
+    @Rule
+    public TemporaryFolder tmp = new TemporaryFolder();
+
     @Test
     public void testNormalJar() throws Exception {
         testPacking(false);
-        //TestUtils.cleanup();
     }
 
     @Test
     public void testBigJar() throws Exception {
         testPacking(true);
-        //TestUtils.cleanup();
     }
 
     // 1KB buffer is enough to copy jar content
     private static final byte[] BUFFER = new byte[1024];
 
-    static void testPacking(boolean bigJarEnabled) throws IOException {
-        File testFile = new File("target", "tools_java.jar");
+    void testPacking(boolean bigJarEnabled) throws IOException {
+        File testFile = new File(tmp.getRoot(), "tools_java.jar");
         if (bigJarEnabled) {
             // Add a large number of small files to the golden jar
             generateLargeJar(testFile, TestUtils.getGoldenJar());
@@ -84,7 +87,7 @@ public class PackZip64Test {
         cmdsList.clear();
 
         // Pack file with pack200 and unpack in with unpack200
-        File packedFile = new File("tools.pack.gz");
+        File packedFile = new File(tmp.getRoot(), "tools.pack.gz");
         cmdsList.add(TestUtils.getJavaCmd());
         cmdsList.add("-cp");
         cmdsList.add("target/classes");
@@ -94,7 +97,7 @@ public class PackZip64Test {
         TestUtils.runExec(cmdsList);
         cmdsList.clear();
 
-        File unpackedFile = new File("tools_native.jar");
+        File unpackedFile = new File(tmp.getRoot(), "tools_native.jar");
         cmdsList.add(TestUtils.getJavaCmd());
         cmdsList.add("-cp");
         cmdsList.add("target/classes");
@@ -106,11 +109,6 @@ public class PackZip64Test {
 
         // Compare files binary
         compareTwoFiles(testFile, unpackedFile);
-
-        // Cleaning up generated files
-        testFile.delete();
-        packedFile.delete();
-        unpackedFile.delete();
     }
 
     static void compareTwoFiles(File src, File dst) throws IOException {
@@ -144,10 +142,6 @@ public class PackZip64Test {
     }
 
     static void generateLargeJar(File result, File source) throws IOException {
-        if (result.exists()) {
-            result.delete();
-        }
-
         try (JarOutputStream copyTo = new JarOutputStream(new FileOutputStream(result));
              JarFile srcJar = new JarFile(source)) {
 
