@@ -25,7 +25,6 @@ package io.pack200;
 
 import java.nio.file.Path;
 import java.io.BufferedReader;
-import java.io.ByteArrayOutputStream;
 import java.io.Closeable;
 import java.io.File;
 import java.io.FileFilter;
@@ -33,7 +32,6 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
-import java.io.PrintStream;
 import java.net.URI;
 import java.nio.charset.Charset;
 import java.nio.file.attribute.BasicFileAttributes;
@@ -44,7 +42,6 @@ import java.nio.file.FileVisitor;
 import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.HashMap;
@@ -52,8 +49,6 @@ import java.util.jar.JarFile;
 import java.util.jar.JarOutputStream;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import java.util.zip.ZipEntry;
-import java.util.zip.ZipFile;
 
 import static java.nio.file.StandardCopyOption.*;
 import static java.nio.file.StandardOpenOption.*;
@@ -125,19 +120,6 @@ public class TestUtils {
         cmds.add("-O");
         cmds.add("-b");
         runExec(cmds);
-    }
-
-    static FileFilter createFilter(final String extension) {
-        return new FileFilter() {
-            @Override
-            public boolean accept(File pathname) {
-                String name = pathname.getName();
-                if (name.endsWith(extension)) {
-                    return true;
-                }
-                return false;
-            }
-        };
     }
 
     /*
@@ -284,29 +266,6 @@ public class TestUtils {
         }
     }
 
-    static List<File> findFiles(File startDir, FileFilter filter)
-            throws IOException {
-        List<File> list = new ArrayList<File>();
-        findFiles0(startDir, list, filter);
-        return list;
-    }
-    /*
-     * finds files in the start directory using the the filter, appends
-     * the files to the dirList.
-     */
-    private static void findFiles0(File startDir, List<File> list,
-                                    FileFilter filter) throws IOException {
-        File[] foundFiles = startDir.listFiles(filter);
-        if (foundFiles == null) {
-            return;
-        }
-        list.addAll(Arrays.asList(foundFiles));
-        File[] dirs = startDir.listFiles(DIR_FILTER);
-        for (File dir : dirs) {
-            findFiles0(dir, list, filter);
-        }
-    }
-
     static void close(Closeable c) {
         if (c == null) {
             return;
@@ -419,31 +378,6 @@ public class TestUtils {
         }
         // Call the unpacker
         unpacker.unpack(inFile, jarStream);
-    }
-
-    static byte[] getBuffer(ZipFile zf, ZipEntry ze) throws IOException {
-        ByteArrayOutputStream baos = new ByteArrayOutputStream();
-        byte buf[] = new byte[8192];
-        InputStream is = null;
-        try {
-            is = zf.getInputStream(ze);
-            int n = is.read(buf);
-            while (n > 0) {
-                baos.write(buf, 0, n);
-                n = is.read(buf);
-            }
-            return baos.toByteArray();
-        } finally {
-            close(is);
-        }
-    }
-
-    static ArrayList<String> getZipFileEntryNames(ZipFile z) {
-        ArrayList<String> out = new ArrayList<String>();
-        for (ZipEntry ze : Collections.list(z.entries())) {
-            out.add(ze.getName());
-        }
-        return out;
     }
 
     static List<String> runExec(String... cmds) {
