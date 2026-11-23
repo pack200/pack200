@@ -35,7 +35,6 @@
 package io.pack200;
 
 import java.io.File;
-import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.PrintStream;
 import java.util.ArrayList;
@@ -90,11 +89,7 @@ public class CommandLineTest {
 
     // Hopefully, this should be kept in sync with what the installer does.
     void creatConfigFile() throws IOException {
-        FileOutputStream fos = null;
-        PrintStream ps = null;
-        try {
-            fos = new FileOutputStream(configFile);
-            ps = new PrintStream(fos);
+        try (PrintStream ps = new PrintStream(configFile)) {
             ps.println("io.pack200.debug.verbose=0");
             ps.println("pack.modification.time=keep");
             ps.println("pack.keep.class.order=true");
@@ -108,9 +103,6 @@ public class CommandLineTest {
             ps.println("pack.pass.file.2=java/lang/Object.class");
             ps.println("pack.pass.file.3=java/lang/Throwable.class");
             ps.println("pack.pass.file.4=java/lang/VerifyError.class");
-        } finally {
-            TestUtils.close(ps);
-            TestUtils.close(fos);
         }
     }
 

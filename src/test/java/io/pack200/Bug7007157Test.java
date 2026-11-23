@@ -52,7 +52,6 @@ public class Bug7007157Test {
         File sdkHome = TestUtils.JavaSDK;
         File testJar = new File(tmp.getRoot(), "test.jar");
         TestUtils.jar("cvf", testJar.getAbsolutePath(), TestUtils.TEST_CLS_DIR.getAbsolutePath());
-        JarFile jarFile = new JarFile(testJar);
         File packFile = new File(tmp.getRoot(), "foo.pack");
         Pack200.Packer packer = Pack200.newPacker();
         Map<String, String> p = packer.properties();
@@ -66,15 +65,9 @@ public class Bug7007157Test {
         p.put(packer.KEEP_FILE_ORDER, packer.TRUE);
         // strip the StackMapTables
         p.put(packer.CODE_ATTRIBUTE_PFX + "StackMapTable", packer.STRIP);
-        FileOutputStream fos = null;
-        try {
-            // Write out to a jtreg scratch area
-            fos = new FileOutputStream(packFile);
-            // Call the packer
+        try (JarFile jarFile = new JarFile(testJar);
+             FileOutputStream fos = new FileOutputStream(packFile)) {
             packer.pack(jarFile, fos);
-        } finally {
-            TestUtils.close(fos);
-            TestUtils.close(jarFile);
         }
     }
 }

@@ -122,25 +122,20 @@ public class TimeStampTest {
     static void unpackJava(File packFile, File outFile) throws IOException {
         String name = outFile.getName();
         String tzname = name.substring(name.lastIndexOf('-') + 1, name.lastIndexOf('.'));
-        JarOutputStream jos = null;
         try {
             TimeZone.setDefault(TimeZone.getTimeZone(tzname));
-            jos = new JarOutputStream(new FileOutputStream(outFile));
-            System.out.println("Using timezone: " + TimeZone.getDefault());
-            TestUtils.unpackj(packFile, jos);
+            try (JarOutputStream jos = new JarOutputStream(new FileOutputStream(outFile))) {
+                System.out.println("Using timezone: " + TimeZone.getDefault());
+                TestUtils.unpackj(packFile, jos);
+            }
         } finally {
-            TestUtils.close(jos);
             TimeZone.setDefault(tz); // always reset
         }
     }
 
     static void verifyJar(File f1, File f2) throws IOException {
         int errors = 0;
-        JarFile jf1 = null;
-        JarFile jf2 = null;
-        try {
-            jf1 = new JarFile(f1);
-            jf2 = new JarFile(f2);
+        try (JarFile jf1 = new JarFile(f1); JarFile jf2 = new JarFile(f2)) {
             System.out.println("Verifying: " + f1 + " and " + f2);
             for (JarEntry je1 : Collections.list(jf1.entries())) {
                 JarEntry je2 = jf2.getJarEntry(je1.getName());
@@ -153,9 +148,6 @@ public class TimeStampTest {
                     errors++;
                 }
             }
-        } finally {
-            TestUtils.close(jf1);
-            TestUtils.close(jf2);
         }
         if (errors > 0) {
             throw new RuntimeException("FAIL:" + errors + " error(s) encounted");

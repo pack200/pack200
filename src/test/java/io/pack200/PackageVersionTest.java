@@ -33,9 +33,7 @@
 package io.pack200;
 
 import java.io.ByteArrayOutputStream;
-import java.io.Closeable;
 import java.io.File;
-import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.PrintStream;
 import java.nio.file.Files;
@@ -107,18 +105,11 @@ public class PackageVersionTest {
     }
 
     private void createJavaFile(String name) {
-        PrintStream ps = null;
-        FileOutputStream fos = null;
         File outputFile = new File(tmp.getRoot(), name + ".java");
-        try {
-            fos = new FileOutputStream(outputFile);
-            ps = new PrintStream(fos);
+        try (PrintStream ps = new PrintStream(outputFile)) {
             ps.format("public class %s {}", name);
         } catch (IOException ioe) {
             throw new RuntimeException("creation of test file failed");
-        } finally {
-            TestUtils.close(ps);
-            TestUtils.close(fos);
         }
     }
 
@@ -132,10 +123,8 @@ public class PackageVersionTest {
             filename
         };
         TestUtils.jar(jargs);
-        JarFile jfin = null;
 
-        try {
-            jfin = new JarFile(jarFileName);
+        try (JarFile jfin = new JarFile(jarFileName)) {
             Packer packer = Pack200.newPacker();
             ByteArrayOutputStream baos = new ByteArrayOutputStream();
             packer.pack(jfin, baos);
@@ -147,9 +136,6 @@ public class PackageVersionTest {
             int major = buf[5] & 0x000000ff;
 
             assertEquals("Expected version", expected_major + "." + expected_minor, major + "." + minor);
-            
-        } finally {
-            TestUtils.close(jfin);
         }
     }
 }

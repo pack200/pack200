@@ -63,28 +63,23 @@ public class TestExceptions {
         testJar = new File(tmp.getRoot(), "test.jar");
         testPackFile = new File(tmp.getRoot(), "test.pack");
         TestUtils.jar("cvf", testJar.getAbsolutePath(), TestUtils.TEST_CLS_DIR.getAbsolutePath());
-        JarFile jf = null;
-        try {
-            jf = new JarFile(testJar);
+        try (JarFile jf = new JarFile(testJar)) {
             TestUtils.pack(jf, testPackFile);
         } catch (IOException ioe) {
             throw new Error("Initialization error", ioe);
-        } finally {
-            TestUtils.close(jf);
         }
     }
 
     // a test that closes the input jarFile.
     @Test
-    public void pack200Test1() {
-        PackTestInput ti = null;
+    public void pack200Test1() throws IOException {
+        PackTestInput ti;
         // setup the scenario
         try {
             ti = new PackTestInput(new JarFile(testJar), new ByteArrayOutputStream());
+            ti.getJarFile().close();
         } catch (Exception e) {
             throw new Error("Initialization error", e);
-        } finally {
-            TestUtils.close(ti.getJarFile());
         }
         // test the scenario
         try {
@@ -94,15 +89,13 @@ public class TestExceptions {
         } catch (Exception e) {
             ti.checkException(e);
         } finally {
-            if (ti != null) {
-                ti.close();
-            }
+            ti.close();
         }
     }
 
     // test the Pack200.pack(JarFile, OutputStream);
     @Test
-    public void pack200Test2() {
+    public void pack200Test2() throws IOException {
         List<PackTestInput> tlist = new ArrayList<PackTestInput>();
         try {
             // setup the test scenarios
@@ -135,7 +128,7 @@ public class TestExceptions {
 
     // test the Pack200.pack(JarInputStream, OutputStream);
     @Test
-    public void pack200Test3() {
+    public void pack200Test3() throws IOException {
         List<PackTestJarInputStream> tlist = new ArrayList<PackTestJarInputStream>();
         try {
             // setup the test scenarios
@@ -169,7 +162,7 @@ public class TestExceptions {
 
     // test the Pack200.unpack(InputStream, OutputStream);
     @Test
-    public void unpack200Test1() {
+    public void unpack200Test1() throws IOException {
         List<UnpackTestInput> tlist = new ArrayList<UnpackTestInput>();
         try {
             // setup the test scenarios
@@ -204,7 +197,7 @@ public class TestExceptions {
 
     // test the Pack200.unpack(File, OutputStream);
     @Test
-    public void unpack200Test2() {
+    public void unpack200Test2() throws IOException {
         List<UnpackTestFileInput> tlist = new ArrayList<UnpackTestFileInput>();
         try {
             // setup the test scenarios
@@ -260,12 +253,12 @@ public class TestExceptions {
             return outStr.toString();
         }
 
-        void close() {
-            if (in != null && (in instanceof Closeable)) {
-                TestUtils.close((Closeable) in);
+        void close() throws IOException {
+            if (in instanceof Closeable) {
+                ((Closeable) in).close();
             }
-            if (out != null && (out instanceof Closeable)) {
-                TestUtils.close((Closeable) out);
+            if (out instanceof Closeable) {
+                ((Closeable) out).close();
             }
         }
 

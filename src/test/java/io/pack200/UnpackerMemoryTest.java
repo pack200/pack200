@@ -50,21 +50,14 @@ public class UnpackerMemoryTest {
 
     private void createPackFile(File packFile) throws IOException {
         File tFile = new File(tmp.getRoot(), "test.dat");
-        FileOutputStream fos = null;
-        PrintStream ps = null;
         String jarFileName = TestUtils.baseName(packFile, TestUtils.PACK_FILE_EXT)
                 + TestUtils.JAR_FILE_EXT;
-        JarFile jarFile = null;
-        try {
-            fos = new FileOutputStream(tFile);
-            ps = new PrintStream(fos);
+        try (PrintStream ps = new PrintStream(tFile)) {
             ps.println("A quick brown fox");
-            TestUtils.jar("cvf", jarFileName, tFile.getAbsolutePath());
-            jarFile = new JarFile(jarFileName);
+        }
+        TestUtils.jar("cvf", jarFileName, tFile.getAbsolutePath());
+        try (JarFile jarFile = new JarFile(jarFileName)) {
             TestUtils.pack(jarFile, packFile);
-        } finally {
-            TestUtils.close(ps);
-            TestUtils.close(jarFile);
         }
     }
 
@@ -78,16 +71,9 @@ public class UnpackerMemoryTest {
         }
         File jarOut = new File(tmp.getRoot(), name + ".out");
         for (int i = 0; i < 2000; i++) {
-            JarOutputStream jarOS = null;
-            FileOutputStream fos = null;
-            try {
-                fos = new FileOutputStream(jarOut);
-                jarOS = new JarOutputStream(fos);
+            try (JarOutputStream jarOS = new JarOutputStream(new FileOutputStream(jarOut))) {
                 System.out.println("Unpacking[" + i + "]" + packFile);
                 TestUtils.unpackn(packFile, jarOS);
-            }  finally {
-                TestUtils.close(jarOS);
-                TestUtils.close(fos);
             }
         }
     }

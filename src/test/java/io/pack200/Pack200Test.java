@@ -80,54 +80,40 @@ public class Pack200Test {
 
     private void doPackUnpack() throws Exception {
         for (File in : jarList) {
-            JarOutputStream javaUnpackerStream = null;
-            JarOutputStream nativeUnpackerStream = null;
-            JarFile jarFile = null;
-            try {
-                jarFile = new JarFile(in);
+            // Write out to a test scratch area
+            File packFile = new File(tmp.getRoot(), in.getName() + TestUtils.PACK_FILE_EXT);
 
-                // Write out to a test scratch area
-                File packFile = new File(tmp.getRoot(), in.getName() + TestUtils.PACK_FILE_EXT);
-
-                System.out.println("Packing [" + in.toString() + "]");
-                // Call the packer
+            System.out.println("Packing [" + in.toString() + "]");
+            // Call the packer
+            try (JarFile jarFile = new JarFile(in)) {
                 TestUtils.pack(jarFile, packFile);
-                System.out.println("Done Packing [" + in.toString() + "]");
-                jarFile.close();
-                System.out.println("Start leak check");
-                leakCheck();
-
-                System.out.println("  Unpacking using java unpacker");
-                File javaUnpackedJar = new File(tmp.getRoot(), "java-" + in.getName());
-                // Write out to current directory, jtreg will setup a scratch area
-                javaUnpackerStream = new JarOutputStream(
-                        new FileOutputStream(javaUnpackedJar));
-                TestUtils.unpackj(packFile, javaUnpackerStream);
-                javaUnpackerStream.close();
-                System.out.println("  Testing...java unpacker");
-                leakCheck();
-                // Ok we have unpacked the file, lets test it.
-                TestUtils.doCompareVerify(in.getAbsoluteFile(), javaUnpackedJar);
-
-                System.out.println("  Unpacking using native unpacker");
-                // Write out to current directory
-                File nativeUnpackedJar = new File(tmp.getRoot(), "native-" + in.getName());
-                nativeUnpackerStream = new JarOutputStream(
-                        new FileOutputStream(nativeUnpackedJar));
-                TestUtils.unpackn(packFile, nativeUnpackerStream);
-                nativeUnpackerStream.close();
-                System.out.println("  Testing...native unpacker");
-                leakCheck();
-                // the unpackers (native and java) should produce identical bits
-                // so we use use bit wise compare, the verification compare is
-                // very expensive wrt. time.
-                TestUtils.doCompareBitWise(javaUnpackedJar, nativeUnpackedJar);
-                System.out.println("Done.");
-            } finally {
-                TestUtils.close(nativeUnpackerStream);
-                TestUtils.close(javaUnpackerStream);
-                TestUtils.close(jarFile);
             }
+            System.out.println("Done Packing [" + in.toString() + "]");
+            System.out.println("Start leak check");
+            leakCheck();
+
+            System.out.println("  Unpacking using java unpacker");
+            File javaUnpackedJar = new File(tmp.getRoot(), "java-" + in.getName());
+            try (JarOutputStream javaUnpackerStream = new JarOutputStream(new FileOutputStream(javaUnpackedJar))) {
+                TestUtils.unpackj(packFile, javaUnpackerStream);
+            }
+            System.out.println("  Testing...java unpacker");
+            leakCheck();
+            // Ok we have unpacked the file, lets test it.
+            TestUtils.doCompareVerify(in.getAbsoluteFile(), javaUnpackedJar);
+
+            System.out.println("  Unpacking using native unpacker");
+            File nativeUnpackedJar = new File(tmp.getRoot(), "native-" + in.getName());
+            try (JarOutputStream nativeUnpackerStream = new JarOutputStream(new FileOutputStream(nativeUnpackedJar))) {
+                TestUtils.unpackn(packFile, nativeUnpackerStream);
+            }
+            System.out.println("  Testing...native unpacker");
+            leakCheck();
+            // the unpackers (native and java) should produce identical bits
+            // so we use use bit wise compare, the verification compare is
+            // very expensive wrt. time.
+            TestUtils.doCompareBitWise(javaUnpackedJar, nativeUnpackedJar);
+            System.out.println("Done.");
         }
     }
 
