@@ -120,23 +120,9 @@ public class TestUtils {
         runExec(cmds, specimen.getAbsoluteFile().getParentFile());
     }
 
-    static final FileFilter DIR_FILTER = new FileFilter() {
-        public boolean accept(File pathname) {
-            if (pathname.isDirectory()) {
-                return true;
-            }
-            return false;
-        }
-    };
+    static final FileFilter DIR_FILTER = File::isDirectory;
 
-    static final FileFilter FILE_FILTER = new FileFilter() {
-        public boolean accept(File pathname) {
-            if (pathname.isFile()) {
-                return true;
-            }
-            return false;
-        }
-    };
+    static final FileFilter FILE_FILTER = File::isFile;
 
     static void copyFile(File src, File dst) throws IOException {
         Files.deleteIfExists(dst.toPath());

@@ -32,6 +32,8 @@ import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.ByteBuffer;
+import java.security.AccessController;
+import java.security.PrivilegedAction;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.jar.JarOutputStream;
@@ -90,13 +92,11 @@ class NativeUnpack {
     private  PropMap _props;
 
     static {
-        java.security.AccessController.doPrivileged(
-            new java.security.PrivilegedAction<Void>() {
-                public Void run() {
+        AccessController.doPrivileged(
+                (PrivilegedAction<Void>) () -> {
                     System.loadLibrary("pack200");
                     return null;
-                }
-            });
+                });
         initIDs();
     }
 
@@ -311,15 +311,11 @@ class NativeUnpack {
             }
             if (computeCrc32) {
                 _crc32.reset();
-                processReadData((byte[] buff, int offset, int len) -> {
-                    _crc32.update(buff, offset, len);
-                });
+                processReadData(_crc32::update);
                 z.setCrc(_crc32.getValue());
             }
             j.putNextEntry(z);
-            processReadData((byte[] buff, int offset, int len) -> {
-                j.write(buff, offset, len);
-            });
+            processReadData(j::write);
         } finally {
             resetReadBuffers();
         }
@@ -357,9 +353,7 @@ class NativeUnpack {
     }
 
     private int readDataInputStream(int inBytes) throws IOException {
-        return readData(inBytes, (byte[] buff, int offset, int len) -> {
-            return in.read(buff, offset, len);
-        });
+        return readData(inBytes, (byte[] buff, int offset, int len) -> in.read(buff, offset, len));
     }
 
     private static interface ReadDataCB {

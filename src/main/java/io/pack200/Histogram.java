@@ -186,11 +186,7 @@ final class Histogram {
     interface BitMetric {
         public double getBitLength(int value);
     }
-    private final BitMetric bitMetric = new BitMetric() {
-        public double getBitLength(int value) {
-            return Histogram.this.getBitLength(value);
-        }
-    };
+    private final BitMetric bitMetric = Histogram.this::getBitLength;
     public BitMetric getBitMetric() {
         return bitMetric;
     }

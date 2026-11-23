@@ -34,7 +34,6 @@ import java.io.OutputStream;
 import java.io.PrintStream;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -892,15 +891,12 @@ class PackageWriter extends BandStructure {
             // Sort by count, most frequent first.
             // Predefs. participate in this sort, though it does not matter.
             Arrays.sort(layoutsAndCounts,
-                        new Comparator<Map.Entry<Attribute.Layout, int[]>>() {
-                public int compare(Map.Entry<Attribute.Layout, int[]> e0,
-                                   Map.Entry<Attribute.Layout, int[]> e1) {
-                    // Primary sort key is count, reversed.
-                    int r = -(e0.getValue()[0] - e1.getValue()[0]);
-                    if (r != 0)  return r;
-                    return e0.getKey().compareTo(e1.getKey());
-                }
-            });
+                    (e0, e1) -> {
+                        // Primary sort key is count, reversed.
+                        int r = -(e0.getValue()[0] - e1.getValue()[0]);
+                        if (r != 0)  return r;
+                        return e0.getKey().compareTo(e1.getKey());
+                    });
             attrCounts[i] = new int[attrIndexLimit[i]+layoutsAndCounts.length];
             for (int j = 0; j < layoutsAndCounts.length; j++) {
                 Map.Entry<Attribute.Layout, int[]> e = layoutsAndCounts[j];
@@ -1010,20 +1006,18 @@ class PackageWriter extends BandStructure {
         int numAttrDefs = defList.size();
         Object[][] defs = new Object[numAttrDefs][];
         defList.toArray(defs);
-        Arrays.sort(defs, new Comparator<Object[]>() {
-            public int compare(Object[] a0, Object[] a1) {
-                // Primary sort key is attr def header.
-                @SuppressWarnings("unchecked")
-                int r = ((Comparable)a0[0]).compareTo(a1[0]);
-                if (r != 0)  return r;
-                Integer ind0 = attrIndexTable.get(a0[1]);
-                Integer ind1 = attrIndexTable.get(a1[1]);
-                // Secondary sort key is attribute index.
-                // (This must be so, in order to keep overflow attr order.)
-                assert(ind0 != null);
-                assert(ind1 != null);
-                return ind0.compareTo(ind1);
-            }
+        Arrays.sort(defs, (a0, a1) -> {
+            // Primary sort key is attr def header.
+            @SuppressWarnings("unchecked")
+            int r = ((Comparable)a0[0]).compareTo(a1[0]);
+            if (r != 0)  return r;
+            Integer ind0 = attrIndexTable.get(a0[1]);
+            Integer ind1 = attrIndexTable.get(a1[1]);
+            // Secondary sort key is attribute index.
+            // (This must be so, in order to keep overflow attr order.)
+            assert(ind0 != null);
+            assert(ind1 != null);
+            return ind0.compareTo(ind1);
         });
         attrDefsWritten = new Attribute.Layout[numAttrDefs];
         try (PrintStream dump = !optDumpBands ? null
