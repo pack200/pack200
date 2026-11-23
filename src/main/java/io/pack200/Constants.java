@@ -87,6 +87,51 @@ class Constants {
     public static final Package.Version JAVA14_MAX_CLASS_VERSION =
             Package.Version.of(58, 00);
 
+    public static final Package.Version JAVA15_MAX_CLASS_VERSION =
+            Package.Version.of(59, 00);
+
+    public static final Package.Version JAVA16_MAX_CLASS_VERSION =
+            Package.Version.of(60, 00);
+
+    public static final Package.Version JAVA17_MAX_CLASS_VERSION =
+            Package.Version.of(61, 00);
+
+    public static final Package.Version JAVA18_MAX_CLASS_VERSION =
+            Package.Version.of(62, 00);
+
+    public static final Package.Version JAVA19_MAX_CLASS_VERSION =
+            Package.Version.of(63, 00);
+
+    public static final Package.Version JAVA20_MAX_CLASS_VERSION =
+            Package.Version.of(64, 00);
+
+    public static final Package.Version JAVA21_MAX_CLASS_VERSION =
+            Package.Version.of(65, 00);
+
+    public static final Package.Version JAVA22_MAX_CLASS_VERSION =
+            Package.Version.of(66, 00);
+
+    public static final Package.Version JAVA23_MAX_CLASS_VERSION =
+            Package.Version.of(67, 00);
+
+    public static final Package.Version JAVA24_MAX_CLASS_VERSION =
+            Package.Version.of(68, 00);
+
+    public static final Package.Version JAVA25_MAX_CLASS_VERSION =
+            Package.Version.of(69, 00);
+
+    public static final Package.Version JAVA26_MAX_CLASS_VERSION =
+            Package.Version.of(70, 00);
+
+    public static final Package.Version JAVA27_MAX_CLASS_VERSION =
+            Package.Version.of(71, 00);
+
+    public static final Package.Version JAVA28_MAX_CLASS_VERSION =
+            Package.Version.of(72, 00);
+
+    public static final Package.Version JAVA29_MAX_CLASS_VERSION =
+            Package.Version.of(73, 00);
+
     public static final int JAVA_PACKAGE_MAGIC = 0xCAFED00D;
 
     public static final Package.Version JAVA5_PACKAGE_VERSION =
@@ -103,7 +148,7 @@ class Constants {
 
     // upper limit, should point to the latest class version
     public static final Package.Version JAVA_MAX_CLASS_VERSION =
-            JAVA13_MAX_CLASS_VERSION;
+            JAVA29_MAX_CLASS_VERSION;
 
     // upper limit should point to the latest package version, for version info!.
     public static final Package.Version MAX_PACKAGE_VERSION =
