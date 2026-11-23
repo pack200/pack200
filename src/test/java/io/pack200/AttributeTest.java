@@ -82,7 +82,7 @@ public class AttributeTest {
         File badAttrJar = new File(tmp.getRoot(), "badattr.jar");
         TestUtils.copyFile(new File(TestUtils.TEST_CLS_DIR, "badattr.jar"), badAttrJar);
         File testJar = new File(tmp.getRoot(), "test.jar");
-        List<String> cmds = new ArrayList<String>();
+        List<String> cmds = new ArrayList<>();
         cmds.add(TestUtils.getJavaCmd());
         cmds.add("-Duser.language=en");
         cmds.add("-cp");
@@ -108,7 +108,7 @@ public class AttributeTest {
                     "AnnotationDefault: attribute length cannot be zero, in Test.message()",
             "WARNING: Passing class file uncompressed due to unknown class format: Test.class"
         };
-        List<String> notfoundList = new ArrayList<String>();
+        List<String> notfoundList = new ArrayList<>();
         notfoundList.addAll(Arrays.asList(expectedStrings));
         // make sure the expected messages are emitted
         for (String x : output) {

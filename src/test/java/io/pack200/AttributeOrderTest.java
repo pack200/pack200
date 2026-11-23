@@ -57,7 +57,7 @@ public class AttributeOrderTest {
      */
     static abstract class Equivalence<T> {
         <S extends T> Wrapper<S> wrap(S reference) {
-            return new Wrapper<S>(this, reference);
+            return new Wrapper<>(this, reference);
         }
 
         static final class Wrapper<T extends @Nullable Object> {

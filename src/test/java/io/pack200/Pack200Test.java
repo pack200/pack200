@@ -53,7 +53,7 @@ public class Pack200Test {
     @Rule
     public TemporaryFolder tmp = new TemporaryFolder();
 
-    private static ArrayList <File> jarList = new ArrayList<File>();
+    private static ArrayList <File> jarList = new ArrayList<>();
     static final MemoryMXBean mmxbean = ManagementFactory.getMemoryMXBean();
     static final long m0 = getUsedMemory();
     static final int LEAK_TOLERANCE = 21000; // OS and GC related variations.

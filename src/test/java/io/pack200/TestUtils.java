@@ -95,7 +95,7 @@ public class TestUtils {
         }
     }
     static void doCompareVerify(File reference, File specimen) throws IOException {
-        List<String> cmds = new ArrayList<String>();
+        List<String> cmds = new ArrayList<>();
         cmds.add(getJavaCmd());
         cmds.add("-Xmx256m");
         cmds.add("-cp");
@@ -109,7 +109,7 @@ public class TestUtils {
 
     static void doCompareBitWise(File reference, File specimen)
             throws IOException {
-        List<String> cmds = new ArrayList<String>();
+        List<String> cmds = new ArrayList<>();
         cmds.add(getJavaCmd());
         cmds.add("-Xmx256m");
         cmds.add("-cp");
@@ -202,7 +202,7 @@ public class TestUtils {
     }
 
     static List<File> directoryList(File dirname) {
-        List<File>  dirList = new ArrayList<File>();
+        List<File>  dirList = new ArrayList<>();
         return directoryList(dirname, dirList, null);
     }
 
@@ -354,7 +354,7 @@ public class TestUtils {
     }
 
     static List<String> runExec(List<String> cmdsList, Map<String, String> penv, boolean ignoreReturnValue, File directory) {
-        ArrayList<String> alist = new ArrayList<String>();
+        ArrayList<String> alist = new ArrayList<>();
         ProcessBuilder pb =
                 new ProcessBuilder(cmdsList);
         Map<String, String> env = pb.environment();

@@ -64,7 +64,7 @@ public class CommandLineTest {
     private File javaCmd;
     private File javacCmd;
     private File configFile;
-    private final List<File> jarList = new ArrayList<File>();
+    private final List<File> jarList = new ArrayList<>();
 
     // init test area with a copy of the sdk
     @Before
@@ -115,7 +115,7 @@ public class CommandLineTest {
     }
 
     void runPack200(boolean jre) throws IOException {
-        List<String> cmdsList = new ArrayList<String>();
+        List<String> cmdsList = new ArrayList<>();
         for (File f : jarList) {
             if (jre && f.getName().equals("tools.jar")) {
                 continue;  // need not worry about tools.jar for JRE
@@ -150,7 +150,7 @@ public class CommandLineTest {
     void testJRE() throws IOException {
         runPack200(true);
         // the speciment JRE
-        List<String> cmdsList = new ArrayList<String>();
+        List<String> cmdsList = new ArrayList<>();
         cmdsList.add(javaCmd.getAbsolutePath());
         cmdsList.add("-verify");
         cmdsList.add("-version");
@@ -160,7 +160,7 @@ public class CommandLineTest {
     void testJDK() throws IOException {
         runPack200(false);
         // test the specimen JDK
-        List<String> cmdsList = new ArrayList<String>();
+        List<String> cmdsList = new ArrayList<>();
         cmdsList.add(javaCmd.getAbsolutePath());
         cmdsList.add("-verify");
         cmdsList.add("-version");
