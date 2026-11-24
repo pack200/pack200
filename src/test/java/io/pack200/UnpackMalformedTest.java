@@ -37,23 +37,17 @@ import java.util.jar.JarOutputStream;
 
 import org.junit.Test;
 
+import static org.junit.Assert.assertThrows;
+
 public class UnpackMalformedTest {
 
     @Test
     public void testUnpackMalformed() throws Exception {
-        try {
-            ByteArrayInputStream in = new ByteArrayInputStream("foobar".getBytes());
-            for (int i=0; i < 1_000; i++) {
-                try {
-                    JarOutputStream out = new JarOutputStream(new ByteArrayOutputStream());
-                    Pack200.Unpacker unpacker = Pack200.newUnpacker();
-                    unpacker.unpack(in, out);
-                } catch (IOException e) {
-                }
-            }
-        } catch (OutOfMemoryError e) {
-            System.out.println(e);
-            throw e;
+        ByteArrayInputStream in = new ByteArrayInputStream("foobar".getBytes());
+        for (int i=0; i < 1_000; i++) {
+            JarOutputStream out = new JarOutputStream(new ByteArrayOutputStream());
+            Pack200.Unpacker unpacker = Pack200.newUnpacker();
+            assertThrows(IOException.class, () -> unpacker.unpack(in, out));
         }
     }
 }

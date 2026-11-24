@@ -21,25 +21,25 @@
  * questions.
  */
 
+
 package io.pack200;
 
 import java.io.ByteArrayOutputStream;
-import java.io.Closeable;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.OutputStream;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.jar.JarFile;
 import java.util.jar.JarInputStream;
 import java.util.jar.JarOutputStream;
-import io.pack200.Pack200;
+import io.pack200.Pack200.Packer;
+import io.pack200.Pack200.Unpacker;
 import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
 import org.junit.rules.TemporaryFolder;
+
+import static org.junit.Assert.assertThrows;
 
 /*
  * @test
@@ -70,273 +70,49 @@ public class TestExceptions {
         }
     }
 
-    // a test that closes the input jarFile.
     @Test
-    public void pack200Test1() throws IOException {
-        PackTestInput ti;
-        // setup the scenario
-        try {
-            ti = new PackTestInput(new JarFile(testJar), new ByteArrayOutputStream());
-            ti.getJarFile().close();
-        } catch (Exception e) {
-            throw new Error("Initialization error", e);
-        }
-        // test the scenario
-        try {
-            System.out.println(ti);
-            Pack200.Packer p = Pack200.newPacker();
-            p.pack(ti.getJarFile(), ti.getOutputStream());
-        } catch (Exception e) {
-            ti.checkException(e);
-        } finally {
-            ti.close();
-        }
+    public void packClosedJarFile() throws IOException {
+        Packer packer = Pack200.newPacker();
+        JarFile jarFile = new JarFile(testJar);
+        jarFile.close();
+        assertThrows(IOException.class, () -> packer.pack(jarFile, new ByteArrayOutputStream()));
     }
 
-    // test the Pack200.pack(JarFile, OutputStream);
     @Test
-    public void pack200Test2() throws IOException {
-        List<PackTestInput> tlist = new ArrayList<PackTestInput>();
-        try {
-            // setup the test scenarios
-            try {
-                tlist.add(new PackTestInput((JarFile)null, null));
-                tlist.add(new PackTestInput(new JarFile(testJar), null));
-                tlist.add(new PackTestInput((JarFile)null, new ByteArrayOutputStream()));
-            } catch (Exception e) {
-                throw new Error("Initialization error", e);
-            }
-
-            // test the scenarios
-            for (PackTestInput ti : tlist) {
-                System.out.println(ti);
-                try {
-                    Pack200.Packer p = Pack200.newPacker();
-                    p.pack(ti.getJarFile(), ti.getOutputStream());
-                } catch (Exception e) {
-                    ti.checkException(e);
-                }
-            }
-        } finally { // clean up
-            for (TestInput ti : tlist) {
-                if (ti != null) {
-                    ti.close();
-                }
-            }
+    public void packJarFileWithNullArguments() throws IOException {
+        Packer packer = Pack200.newPacker();
+        assertThrows(NullPointerException.class, () -> packer.pack((JarFile) null, null));
+        assertThrows(NullPointerException.class, () -> packer.pack((JarFile) null, new ByteArrayOutputStream()));
+        try (JarFile jarFile = new JarFile(testJar)) {
+            assertThrows(NullPointerException.class, () -> packer.pack(jarFile, null));
         }
     }
 
-    // test the Pack200.pack(JarInputStream, OutputStream);
     @Test
-    public void pack200Test3() throws IOException {
-        List<PackTestJarInputStream> tlist = new ArrayList<PackTestJarInputStream>();
-        try {
-            // setup the test scenarios
-            try {
-                tlist.add(new PackTestJarInputStream((JarInputStream)null, null));
-                tlist.add(new PackTestJarInputStream((JarInputStream)null,
-                        new ByteArrayOutputStream()));
-                tlist.add(new PackTestJarInputStream(
-                        new JarInputStream(new FileInputStream(testJar)), null));
-
-            } catch (Exception e) {
-                throw new Error("Initialization error", e);
-            }
-            for (PackTestJarInputStream ti : tlist) {
-                System.out.println(ti);
-                try {
-                    Pack200.Packer p = Pack200.newPacker();
-                    p.pack(ti.getJarInputStream(), ti.getOutputStream());
-                } catch (Exception e) {
-                    ti.checkException(e);
-                }
-            }
-        } finally { // clean up
-            for (PackTestJarInputStream ti : tlist) {
-                if (ti != null) {
-                    ti.close();
-                }
-            }
+    public void packJarInputStreamWithNullArguments() throws IOException {
+        Packer packer = Pack200.newPacker();
+        assertThrows(NullPointerException.class, () -> packer.pack((JarInputStream) null, null));
+        assertThrows(NullPointerException.class, () -> packer.pack((JarInputStream) null, new ByteArrayOutputStream()));
+        try (JarInputStream in = new JarInputStream(new FileInputStream(testJar))) {
+            assertThrows(NullPointerException.class, () -> packer.pack(in, null));
         }
     }
 
-    // test the Pack200.unpack(InputStream, OutputStream);
     @Test
-    public void unpack200Test1() throws IOException {
-        List<UnpackTestInput> tlist = new ArrayList<UnpackTestInput>();
-        try {
-            // setup the test scenarios
-            try {
-                tlist.add(new UnpackTestInput((InputStream)null, null));
-                tlist.add(new UnpackTestInput(new FileInputStream(testPackFile),
-                        null));
-                tlist.add(new UnpackTestInput((InputStream) null,
-                        new JarOutputStream(new ByteArrayOutputStream())));
-            } catch (Exception e) {
-                throw new Error("Initialization error", e);
-            }
-
-            // test the scenarios
-            for (UnpackTestInput ti : tlist) {
-                System.out.println(ti);
-                try {
-                    Pack200.Unpacker unpacker = Pack200.newUnpacker();
-                    unpacker.unpack(ti.getInputStream(), ti.getJarOutputStream());
-                } catch (Exception e) {
-                    ti.checkException(e);
-                }
-            }
-        } finally { // clean up
-            for (TestInput ti : tlist) {
-                if (ti != null) {
-                    ti.close();
-                }
-            }
+    public void unpackInputStreamWithNullArguments() throws IOException {
+        Unpacker unpacker = Pack200.newUnpacker();
+        assertThrows(NullPointerException.class, () -> unpacker.unpack((InputStream) null, null));
+        assertThrows(NullPointerException.class, () -> unpacker.unpack((InputStream) null, new JarOutputStream(new ByteArrayOutputStream())));
+        try (InputStream in = new FileInputStream(testPackFile)) {
+            assertThrows(NullPointerException.class, () -> unpacker.unpack(in, null));
         }
     }
 
-    // test the Pack200.unpack(File, OutputStream);
     @Test
-    public void unpack200Test2() throws IOException {
-        List<UnpackTestFileInput> tlist = new ArrayList<UnpackTestFileInput>();
-        try {
-            // setup the test scenarios
-            try {
-                tlist.add(new UnpackTestFileInput((File)null, null));
-                tlist.add(new UnpackTestFileInput(testPackFile, null));
-                tlist.add(new UnpackTestFileInput((File)null,
-                        new JarOutputStream(new ByteArrayOutputStream())));
-            } catch (Exception e) {
-                throw new Error("Initialization error", e);
-            }
-
-            // test the scenarios
-            for (UnpackTestFileInput ti : tlist) {
-                System.out.println(ti);
-                try {
-                    Pack200.Unpacker unpacker = Pack200.newUnpacker();
-                    unpacker.unpack(ti.getInputFile(), ti.getJarOutputStream());
-                } catch (Exception e) {
-                    ti.checkException(e);
-                }
-            }
-        } finally { // clean up
-            for (TestInput ti : tlist) {
-                if (ti != null) {
-                    ti.close();
-                }
-            }
-        }
+    public void unpackFileWithNullArguments() {
+        Unpacker unpacker = Pack200.newUnpacker();
+        assertThrows(NullPointerException.class, () -> unpacker.unpack((File) null, null));
+        assertThrows(NullPointerException.class, () -> unpacker.unpack((File) null, new JarOutputStream(new ByteArrayOutputStream())));
+        assertThrows(NullPointerException.class, () -> unpacker.unpack(testPackFile, null));
     }
-
-    // containers for test inputs and management
-    static abstract class TestInput {
-
-        private final Object in;
-        private final Object out;
-        final boolean shouldNPE;
-        final String testname;
-
-        public TestInput(String name, Object in, Object out) {
-            this.testname = name;
-            this.in = in;
-            this.out = out;
-            shouldNPE = (in == null || out == null);
-        }
-
-        @Override
-        public String toString() {
-            StringBuilder outStr = new StringBuilder(testname);
-            outStr.append(", input:").append(in);
-            outStr.append(", output:").append(this.out);
-            outStr.append(", should NPE:").append(shouldNPE);
-            return outStr.toString();
-        }
-
-        void close() throws IOException {
-            if (in instanceof Closeable) {
-                ((Closeable) in).close();
-            }
-            if (out instanceof Closeable) {
-                ((Closeable) out).close();
-            }
-        }
-
-        void checkException(Throwable t) {
-            if (shouldNPE) {
-                if (t instanceof NullPointerException) {
-                    System.out.println("Got expected exception");
-                    return;
-                } else {
-                    throw new RuntimeException("Expected NPE, but got ", t);
-                }
-            }
-            if (t instanceof IOException) {
-                System.out.println("Got expected exception");
-                return;
-            } else {
-                throw new RuntimeException("Expected IOException but got ", t);
-            }
-        }
-    }
-
-    static class PackTestInput extends TestInput {
-
-        public PackTestInput(JarFile jf, OutputStream out) {
-            super("PackTestInput", jf, out);
-        }
-
-        JarFile getJarFile() {
-            return (JarFile) super.in;
-        }
-
-        OutputStream getOutputStream() {
-            return (OutputStream) super.out;
-        }
-    };
-
-    static class PackTestJarInputStream extends TestInput {
-
-        public PackTestJarInputStream(JarInputStream in, OutputStream out) {
-            super("PackTestJarInputStream", in, out);
-        }
-
-        JarInputStream getJarInputStream() {
-            return (JarInputStream) super.in;
-        }
-
-        OutputStream getOutputStream() {
-            return (OutputStream) super.out;
-        }
-    };
-
-    static class UnpackTestInput extends TestInput {
-
-        public UnpackTestInput(InputStream in, JarOutputStream out) {
-            super("UnpackTestInput", in, out);
-        }
-
-        InputStream getInputStream() {
-            return (InputStream) super.in;
-        }
-
-        JarOutputStream getJarOutputStream() {
-            return (JarOutputStream) super.out;
-        }
-    };
-
-    static class UnpackTestFileInput extends TestInput {
-
-        public UnpackTestFileInput(File in, JarOutputStream out) {
-            super("UnpackTestInput", in, out);
-        }
-
-        File getInputFile() {
-            return (File) super.in;
-        }
-
-        JarOutputStream getJarOutputStream() {
-            return (JarOutputStream) super.out;
-        }
-    };
 }

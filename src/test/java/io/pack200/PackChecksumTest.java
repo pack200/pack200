@@ -146,18 +146,9 @@ public class PackChecksumTest {
         cmdsList.add(testPack.getAbsolutePath());
         cmdsList.add(dstFile.getAbsolutePath());
 
-        boolean processFailed = false;
-        try {
-            TestUtils.runExec(cmdsList);
-        } catch (RuntimeException re) {
-            // unpack200 should exit with non-zero exit code
-            processFailed = true;
-        }
-
-        if (!processFailed) {
-            throw new Exception("case " + type +
-                    ": file with incorrect CRC, unpacked without the error.");
-        }
+        // unpack200 should exit with non-zero exit code
+        assertThrows("case " + type + ": file with incorrect CRC, unpacked without the error.",
+                RuntimeException.class, () -> TestUtils.runExec(cmdsList));
     }
 
     void generateJar(File result) throws IOException {
