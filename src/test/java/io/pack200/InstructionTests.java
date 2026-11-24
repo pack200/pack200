@@ -24,12 +24,16 @@
 package io.pack200;
 
 import java.io.File;
-import java.util.ArrayList;
-import java.util.List;
+import java.util.Arrays;
 
+import org.junit.Rule;
 import org.junit.Test;
+import org.junit.rules.TemporaryFolder;
 
-/*
+/**
+ * Checks that the invokespecial and invokestatic instructions on interface method references,
+ * generated for the default and static interface methods of Java 8, survive a pack/unpack round trip.
+ *
  * @test
  * @bug 8003549 8007297
  * @summary tests class files instruction formats introduced in JSR-335
@@ -39,45 +43,32 @@ import org.junit.Test;
  */
 public class InstructionTests {
 
-    /*
-     * the following should produce invokestatic and invokespecial
-     * on InterfaceMethodRefs vs. MethodRefs, packer/unpacker should work
-     */
+    @Rule
+    public TemporaryFolder tmp = new TemporaryFolder();
+
+    interface I {
+        default void forEach() {}
+        static void next() {}
+    }
+
+    static class A implements I {
+        public void forEach(Object o) {
+            I.super.forEach();
+            I.next();
+        }
+    }
+
     @Test
     public void testInvokeOpCodes() throws Exception {
-        List<String> scratch = new ArrayList<>();
-        final String fname = "A";
-        String javaFileName = fname + TestUtils.JAVA_FILE_EXT;
-        scratch.add("interface I {");
-        scratch.add("    default void forEach(){}");
-        scratch.add("    static void next() {}");
-        scratch.add("}");
-        scratch.add("class A implements I {");
-        scratch.add("    public void forEach(Object o){");
-        scratch.add("        I.super.forEach();");
-        scratch.add("        I.next();");
-        scratch.add("    }");
-        scratch.add("}");
-        File cwd = new File("target");
-        File javaFile = new File(cwd, javaFileName);
-        TestUtils.createFile(javaFile, scratch);
+        File propsFile = new File(tmp.getRoot(), "pack.props");
+        TestUtils.createFile(propsFile, Arrays.asList("io.pack200.class.format.error=error", "pack.unknown.attribute=error"));
 
-        // -g to compare LVT and LNT entries
-        TestUtils.compiler("-g", javaFile.getAbsolutePath());
-
-        File propsFile = new File("target/pack.props");
-        scratch.clear();
-        scratch.add("io.pack200.class.format.error=error");
-        scratch.add("pack.unknown.attribute=error");
-        TestUtils.createFile(propsFile, scratch);
-        // jar the file up
-        File testjarFile = new File(cwd, "test" + TestUtils.JAR_FILE_EXT);
-        TestUtils.jar("cvf", testjarFile.getAbsolutePath(), "target/test-classes");
+        // jar the classes up
+        File testjarFile = new File(tmp.getRoot(), "test" + TestUtils.JAR_FILE_EXT);
+        String prefix = "io/pack200/" + InstructionTests.class.getSimpleName() + "$";
+        String classes = TestUtils.TEST_CLS_DIR.getAbsolutePath();
+        TestUtils.jar("cvf", testjarFile.getAbsolutePath(), "-C", classes, prefix + "I.class", "-C", classes, prefix + "A.class");
 
         TestUtils.testWithRepack(testjarFile, "--config-file=" + propsFile.getAbsolutePath());
-        
-        javaFile.delete();
-        propsFile.delete();
-        testjarFile.delete();
     }
 }
