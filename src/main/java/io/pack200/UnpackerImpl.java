@@ -32,8 +32,6 @@ import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
-import java.time.LocalDateTime;
-import java.time.ZoneOffset;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.SortedMap;
@@ -246,11 +244,9 @@ public class UnpackerImpl extends TLGlobals implements Pack200.Unpacker {
                     je.setCrc(crc.getValue());
                 }
                 if (keepModtime) {
-                    je.setTime(file.modtime);
-                    // Convert back to milliseconds
-                    je.setTime((long)file.modtime * 1000);
+                    ZipTime.set(je, (long)file.modtime * 1000);
                 } else {
-                    je.setTime((long)modtime * 1000);
+                    ZipTime.set(je, (long)modtime * 1000);
                 }
                 out.putNextEntry(je);
                 bufOut.writeTo(out);

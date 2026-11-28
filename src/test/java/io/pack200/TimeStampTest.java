@@ -35,7 +35,6 @@ import java.util.jar.JarEntry;
 import java.util.jar.JarFile;
 import java.util.jar.JarOutputStream;
 
-import org.junit.Ignore;
 import org.junit.Test;
 
 /*
@@ -56,9 +55,7 @@ public class TimeStampTest {
     static final TimeZone tz = TimeZone.getDefault();
 
     @Test
-    @Ignore("Requires Java 9 (ZipEntry.get/setLocalTime)")
     public void testTimestamps() throws IOException {
-
         // make a local copy of our test file
         File srcFile = TestUtils.getGoldenJar();
         File goldenFile = new File("target", "golden.jar");
@@ -73,24 +70,24 @@ public class TimeStampTest {
         TimeZone.setDefault(tz);   // reset the timezone
 
         // unpack in the  test timezone
-        File istFile = new File("target", "golden.jar.java.IST");
+        File istFile = new File("target", "golden-java-IST.jar");
         unpackJava(packFile, istFile);
         verifyJar(goldenFile, istFile);
         istFile.delete();
 
         // unpack in some other timezone
-        File pstFile = new File("target", "golden.jar.java.PST");
+        File pstFile = new File("target", "golden-java-PST.jar");
         unpackJava(packFile, pstFile);
         verifyJar(goldenFile, pstFile);
         pstFile.delete();
 
         // repeat the test for unpack200 tool.
-        istFile = new File("target", "golden.jar.native.IST");
+        istFile = new File("target", "golden-native-IST.jar");
         unpackNative(packFile, istFile);
         verifyJar(goldenFile, istFile);
         istFile.delete();
 
-        pstFile = new File("target", "golden.jar.native.PST");
+        pstFile = new File("target", "golden-native-PST.jar");
         unpackNative(packFile, pstFile);
         verifyJar(goldenFile, pstFile);
         pstFile.delete();
@@ -98,7 +95,7 @@ public class TimeStampTest {
 
     static void unpackNative(File packFile, File outFile) {
         String name = outFile.getName();
-        String tzname = name.substring(name.lastIndexOf(".") + 1);
+        String tzname = name.substring(name.lastIndexOf('-') + 1, name.lastIndexOf('.'));
         HashMap<String, String> env = new HashMap<>();
         switch(tzname) {
             case "PST":
@@ -123,7 +120,7 @@ public class TimeStampTest {
 
     static void unpackJava(File packFile, File outFile) throws IOException {
         String name = outFile.getName();
-        String tzname = name.substring(name.lastIndexOf(".") + 1);
+        String tzname = name.substring(name.lastIndexOf('-') + 1, name.lastIndexOf('.'));
         JarOutputStream jos = null;
         try {
             TimeZone.setDefault(TimeZone.getTimeZone(tzname));

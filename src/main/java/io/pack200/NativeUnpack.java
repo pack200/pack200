@@ -277,7 +277,7 @@ class NativeUnpack {
         }
 
         ZipEntry z = new ZipEntry(name);
-        z.setTime(mtime * 1000);
+        ZipTime.set(z, mtime * 1000);
         z.setSize(size);
         if (size == 0) {
             z.setMethod(ZipOutputStream.STORED);
