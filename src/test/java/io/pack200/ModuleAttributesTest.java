@@ -25,7 +25,7 @@ package io.pack200;
 
 import java.io.File;
 
-import org.junit.Ignore;
+import org.junit.Assume;
 import org.junit.Test;
 
 /*
@@ -40,8 +40,9 @@ import org.junit.Test;
 public class ModuleAttributesTest {
 
     @Test
-    @Ignore
     public void testModule() throws Exception {
+        Assume.assumeTrue(Double.parseDouble(System.getProperty("java.specification.version")) >= 9);
+
         File file = TestUtils.createRtJar(".*module-info\\.class");
         TestUtils.testWithRepack(file,
                 "--effort=1",
