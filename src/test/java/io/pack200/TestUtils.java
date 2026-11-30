@@ -104,7 +104,7 @@ public class TestUtils {
         cmds.add(reference.getAbsolutePath());
         cmds.add(specimen.getAbsolutePath());
         cmds.add("-O");
-        runExec(cmds);
+        runExec(cmds, specimen.getAbsoluteFile().getParentFile());
     }
 
     static void doCompareBitWise(File reference, File specimen)
@@ -119,7 +119,7 @@ public class TestUtils {
         cmds.add(specimen.getAbsolutePath());
         cmds.add("-O");
         cmds.add("-b");
-        runExec(cmds);
+        runExec(cmds, specimen.getAbsoluteFile().getParentFile());
     }
 
     static final FileFilter DIR_FILTER = new FileFilter() {
@@ -268,7 +268,7 @@ public class TestUtils {
         cmdList.add("-ea");
         cmdList.add("-esa");
         cmdList.add("-cp");
-        cmdList.add("target/classes");
+        cmdList.add(new File("target/classes").getAbsolutePath());
         if (disableNative) {
             cmdList.add("-Dio.pack200.disable.native=true");
         }
@@ -281,7 +281,7 @@ public class TestUtils {
         }
         cmdList.add(outFile.getAbsolutePath());
         cmdList.add(inFile.getAbsolutePath());
-        return TestUtils.runExec(cmdList);
+        return TestUtils.runExec(cmdList, outFile.getAbsoluteFile().getParentFile()); // the band dumps go in the working directory
     }
 
     // given a jar file foo.jar will write to foo.pack
@@ -338,7 +338,7 @@ public class TestUtils {
     }
 
     static List<String> runExec(List<String> cmdsList) {
-        return runExec(cmdsList, null);
+        return runExec(cmdsList, null, false, new File("."));
     }
 
     static List<String> runExec(List<String> cmdsList, Map<String, String> penv) {
@@ -346,6 +346,14 @@ public class TestUtils {
     }
 
     static List<String> runExec(List<String> cmdsList, Map<String, String> penv, boolean ignoreReturnValue) {
+        return runExec(cmdsList, penv, ignoreReturnValue, new File("."));
+    }
+
+    static List<String> runExec(List<String> cmdsList, File directory) {
+        return runExec(cmdsList, null, false, directory);
+    }
+
+    static List<String> runExec(List<String> cmdsList, Map<String, String> penv, boolean ignoreReturnValue, File directory) {
         ArrayList<String> alist = new ArrayList<String>();
         ProcessBuilder pb =
                 new ProcessBuilder(cmdsList);
@@ -353,8 +361,8 @@ public class TestUtils {
         if (penv != null && !penv.isEmpty()) {
             env.putAll(penv);
         }
-        pb.directory(new File("."));
-        dirlist(new File("."));
+        pb.directory(directory);
+        dirlist(directory);
         for (String x : cmdsList) {
             System.out.print(x + " ");
         }
